@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>潜水日志</title>
+<meta name="theme-color" content="#0a1929">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+  :root{
+    --bg:#0a1929; --card:#102638; --card2:#0d2030; --line:#1d3a52;
+    --text:#dbe9f4; --dim:#7f9cb3; --accent:#3ac8e8; --accent-dark:#1899b8;
+    --green:#34d399; --yellow:#fbbf24; --red:#f87171;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:"Microsoft YaHei",system-ui,sans-serif;font-size:15px;line-height:1.6}
+
+  header{position:sticky;top:0;z-index:50;background:linear-gradient(180deg,#0c2135 0%,#0a1929 100%);border-bottom:1px solid var(--line);padding:14px 18px 0}
+  .brand{display:flex;align-items:center;gap:10px;max-width:900px;margin:0 auto}
+  .brand h1{font-size:19px;letter-spacing:1px}
+  .badge-ver{font-size:11px;background:rgba(58,200,232,.18);color:var(--accent);border-radius:20px;padding:2px 10px;font-weight:bold}
+  nav{max-width:900px;margin:10px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+  nav::-webkit-scrollbar{display:none}
+  nav button{flex:0 0 auto;background:none;border:none;color:var(--dim);font-size:14px;padding:9px 14px;cursor:pointer;border-bottom:2.5px solid transparent;font-family:inherit}
+  nav button.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:bold}
+
+  main{max-width:900px;margin:0 auto;padding:18px 14px 80px}
+  .page{display:none}
+  .page.active{display:block}
+  h2{font-size:17px;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+  h2:first-child{margin-top:4px}
+  h2 .sub{font-size:12px;color:var(--dim);font-weight:normal}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:12px}
+  .grid{display:grid;gap:12px}
+  .g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:640px){.g4{grid-template-columns:1fr 1fr}}
+
+  .stat{text-align:center;padding:16px 8px}
+  .stat .num{font-size:26px;font-weight:bold;color:var(--accent)}
+  .stat .lab{font-size:12px;color:var(--dim);margin-top:2px}
+
+  .tag{display:inline-block;font-size:11px;border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:middle}
+  .tag.green{background:rgba(52,211,153,.15);color:var(--green)}
+  .tag.yellow{background:rgba(251,191,36,.15);color:var(--yellow)}
+  .tag.red{background:rgba(248,113,113,.15);color:var(--red)}
+  .tag.blue{background:rgba(58,200,232,.15);color:var(--accent)}
+
+  .row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .kv{display:grid;grid-template-columns:auto 1fr;gap:4px 16px;font-size:14px}
+  .kv .k{color:var(--dim);white-space:nowrap}
+  .divider{border:none;border-top:1px solid var(--line);margin:12px 0}
+
+  .btn{display:inline-block;background:var(--accent);color:#04222e;border:none;border-radius:10px;padding:9px 18px;font-size:14px;font-weight:bold;cursor:pointer;font-family:inherit}
+  .btn.ghost{background:none;color:var(--accent);border:1.5px solid var(--accent-dark)}
+  .btn.danger{background:none;color:var(--red);border:1.5px solid rgba(248,113,113,.5)}
+  .btn.small{padding:5px 12px;font-size:13px;font-weight:normal}
+  .btn:active{transform:scale(.97)}
+
+  .list-item{cursor:pointer;transition:border-color .15s}
+  .list-item:hover{border-color:var(--accent-dark)}
+  .muted{color:var(--dim);font-size:13px}
+  .back{background:none;border:none;color:var(--accent);cursor:pointer;font-size:14px;padding:0;font-family:inherit;margin-bottom:10px}
+  .empty{text-align:center;color:var(--dim);padding:30px 10px;font-size:14px}
+
+  label.f{display:block;font-size:13px;color:var(--dim);margin:10px 0 3px}
+  label.f .req{color:var(--red);font-weight:bold}
+  input[type=text],input[type=date],input[type=number],input[type=email],input[type=tel],select,textarea{
+    width:100%;background:var(--card2);border:1px solid var(--line);border-radius:8px;color:var(--text);
+    padding:8px 10px;font-size:14px;font-family:inherit}
+  textarea{resize:vertical}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+  @media(max-width:560px){.form-grid{grid-template-columns:1fr}}
+  details{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:12px 0;background:var(--card2)}
+  details summary{cursor:pointer;font-size:14px;color:var(--accent);user-select:none}
+  details[open] summary{margin-bottom:4px}
+  .chkline{display:flex;align-items:center;gap:8px;margin:10px 0;font-size:14px}
+  .chkline input{width:17px;height:17px;accent-color:var(--accent)}
+
+  .svc-row{display:grid;grid-template-columns:130px 1fr 1fr 34px;gap:6px;margin:6px 0;align-items:center}
+  .svc-row button{background:none;border:none;color:var(--red);cursor:pointer;font-size:16px}
+
+  .chk{display:flex;align-items:center;gap:10px;padding:7px 2px;border-bottom:1px dashed #16334a;font-size:14px}
+  .chk:last-child{border-bottom:none}
+  .chk input[type=checkbox]{width:17px;height:17px;accent-color:var(--accent);flex:0 0 auto}
+  .chk.done span.t{color:var(--dim);text-decoration:line-through}
+  .chk .rm{margin-left:auto;background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;flex:0 0 auto}
+  .progress-bar{height:8px;background:var(--card2);border-radius:6px;overflow:hidden;margin:8px 0 2px}
+  .progress-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent-dark),var(--accent));border-radius:6px;transition:width .2s}
+  .chart-t{font-size:13px;color:var(--dim);margin:14px 0 4px}
+  .dive-head{display:flex;justify-content:space-between;align-items:baseline}
+  .dive-head .no{font-weight:bold;color:var(--accent);font-size:16px}
+  .calcline{background:var(--card2);border:1px dashed var(--line);border-radius:8px;padding:8px 12px;font-size:13px;color:var(--accent);margin-top:10px}
+  .sig-wrap{background:#f4f8fb;border-radius:10px;touch-action:none}
+  .sig-wrap canvas{display:block;width:100%;height:140px;border-radius:10px;cursor:crosshair}
+  .sig-img{background:#f4f8fb;border-radius:10px;padding:4px 8px;max-height:80px}
+  .photo-strip{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .photo-strip img{width:86px;height:86px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+  .photo-strip .ph{position:relative}
+  .photo-strip .ph button{position:absolute;top:-6px;right:-6px;background:var(--red);color:#fff;border:none;border-radius:50%;width:20px;height:20px;cursor:pointer;font-size:11px;line-height:1}
+  .day-strip{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+  .day{flex:0 0 74px;text-align:center;border-radius:10px;padding:8px 4px;border:1px solid var(--line);background:var(--card2);font-size:13px}
+  .day .d{font-size:12px;color:var(--dim)}
+  .day .r{font-size:12px;font-weight:bold;margin-top:3px}
+  .day.ok{border-color:rgba(52,211,153,.4)} .day.ok .r{color:var(--green)}
+  .day.warn{border-color:rgba(251,191,36,.5)} .day.warn .r{color:var(--yellow)}
+  .day.bad{border-color:rgba(248,113,113,.5)} .day.bad .r{color:var(--red)}
+  svg.chart{width:100%;height:auto;background:var(--card2);border-radius:10px;margin-top:4px}
+  .axis{stroke:#1d3a52;stroke-width:1}
+  .pl{fill:none;stroke:var(--accent);stroke-width:2}
+  .pl2{fill:none;stroke:var(--yellow);stroke-width:2}
+  .dot{fill:var(--accent)} .dot2{fill:var(--yellow)}
+  .vt{fill:#7f9cb3;font-size:9px;text-anchor:middle}
+  .vv{fill:#dbe9f4;font-size:9.5px;text-anchor:middle}
+  #map-box{background:var(--card2)}
+  .toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%) translateY(20px);background:#173a54;color:var(--text);
+    border:1px solid var(--accent-dark);padding:10px 20px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;
+    transition:all .25s;z-index:99;white-space:nowrap;box-shadow:0 6px 24px rgba(0,0,0,.4)}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M2 15c4-6 9-9 14-9l4-2-1 5c-2 5-7 9-13 9l-4 3 0-6z" stroke="#3ac8e8" stroke-width="1.6" fill="rgba(58,200,232,.12)"/><circle cx="14" cy="10" r="1.2" fill="#3ac8e8"/></svg>
+    <h1>潜水日志</h1>
+    <span class="badge-ver">v1.0</span>
+  </div>
+  <nav id="nav">
+    <button data-p="home" class="active">总览</button>
+    <button data-p="logs">日志</button>
+    <button data-p="sites">潜点</button>
+    <button data-p="weather">简报</button>
+    <button data-p="check">清单</button>
+    <button data-p="people">人员</button>
+    <button data-p="me">我的</button>
+  </nav>
+</header>
+
+<main>
+
+<!-- ============ 总览 ============ -->
+<section class="page active" id="p-home">
+  <div class="grid g4">
+    <div class="card stat"><div class="num" id="st-dives">—</div><div class="lab">累计潜次</div></div>
+    <div class="card stat"><div class="num" id="st-time">—</div><div class="lab">累计水下时间</div></div>
+    <div class="card stat"><div class="num" id="st-people">0</div><div class="lab">人员库</div></div>
+    <div class="card stat"><div class="num" id="st-sites">0</div><div class="lab">潜点库</div></div>
+  </div>
+  <div class="card" id="nofly-card" style="display:none"><div id="nofly-body"></div></div>
+  <h2>提醒 <span class="sub">自动检查保险 / 年检 / 潜水间隔</span></h2>
+  <div class="card" id="reminders"><div class="empty">暂无提醒。录入人员保险有效期、装备年检日期后自动生成。</div></div>
+</section>
+
+<!-- ============ 日志列表 ============ -->
+<section class="page" id="p-logs">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">潜水日志 <span class="sub" id="dives-count"></span></h2>
+    <span style="display:flex;gap:6px">
+      <button class="btn ghost small" onclick="copyLastDive()">⧉ 复制上一潜</button>
+      <button class="btn small" onclick="openDiveForm()">＋ 新建日志</button>
+    </span>
+  </div>
+  <div id="dive-list"></div>
+</section>
+
+<!-- ============ 日志表单 ============ -->
+<section class="page" id="p-diveform">
+  <button class="back" onclick="showPage('logs')">← 返回日志列表</button>
+  <h2 style="margin-top:0" id="diveform-title">新建日志</h2>
+  <div class="card">
+    <div class="muted">仅 <span style="color:var(--red)">*</span> 为必填；折叠区不展开也能保存</div>
+    <div class="form-grid">
+      <div><label class="f"><span class="req">*</span> 潜水日期</label><input type="date" id="d_date"></div>
+      <div><label class="f"><span class="req">*</span> 潜点</label><select id="d_siteId"></select></div>
+      <div><label class="f">入水时间</label><input type="time" id="d_timeIn"></div>
+      <div><label class="f">出水时间</label><input type="time" id="d_timeOut"></div>
+      <div><label class="f">潜水时间（分钟，留空自动算）</label><input type="number" id="d_duration" placeholder="以电脑表为准可手填"></div>
+      <div><label class="f">最大深度（米）</label><input type="number" step="any" id="d_maxDepth"></div>
+      <div><label class="f">平均深度（米，算 SAC 要用）</label><input type="number" step="any" id="d_avgDepth"></div>
+      <div><label class="f">安全停留</label><input type="text" id="d_safetyStop" placeholder="如 5m / 3min"></div>
+      <div><label class="f">气体</label><select id="d_gasType"><option>空气</option><option>高氧</option><option>自定义</option></select></div>
+      <div><label class="f">氧气百分比（高氧填，如 32）</label><input type="number" id="d_o2"></div>
+      <div><label class="f">气瓶容量（升）</label><input type="number" step="any" id="d_tankLiters" placeholder="如 12"></div>
+      <div><label class="f">气瓶材质</label><select id="d_tankMaterial"><option value=""></option><option>铝瓶</option><option>钢瓶</option></select></div>
+      <div><label class="f">开始气量（bar）</label><input type="number" id="d_startBar"></div>
+      <div><label class="f">结束气量（bar）</label><input type="number" id="d_endBar"></div>
+      <div><label class="f">配重（kg）</label><input type="number" step="any" id="d_weight"></div>
+      <div><label class="f">潜服</label><input type="text" id="d_suit" placeholder="如 3mm 湿衣"></div>
+    </div>
+    <div class="calcline" id="calc-preview">⚙ 自动计算：填入出水时间 / 气量 / 平均深度后实时显示</div>
+
+    <details>
+      <summary>环境（温度 / 水域 / 能见度）</summary>
+      <div class="form-grid">
+        <div><label class="f">陆地温度（℃）</label><input type="number" step="any" id="d_landTemp"></div>
+        <div><label class="f">水下温度（℃）</label><input type="number" step="any" id="d_waterTemp"></div>
+        <div><label class="f">水域分类</label><select id="d_waterCategory"><option value=""></option><option>海水</option><option>淡水</option><option>潮汐</option><option>海流</option></select></div>
+        <div><label class="f">浪高</label><select id="d_waveState"><option value=""></option><option>平静</option><option>普通</option><option>大浪</option></select></div>
+        <div><label class="f">水下能见度（米）</label><input type="number" step="any" id="d_visibility"></div>
+        <div><label class="f">装备调整</label><input type="text" id="d_equipAdjust" placeholder="如 配重 -1kg"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>技巧 / 记录 / 照片</summary>
+      <label class="f">完成了什么技巧</label><input type="text" id="d_skills" placeholder="如 SMB 放流、罗盘导航">
+      <label class="f">潜水后个人想法和记录</label><textarea id="d_notes" rows="3"></textarea>
+      <label class="f">照片附件（自动压缩存储）</label>
+      <input type="file" id="d_photofile" accept="image/*" multiple onchange="addPhotos(this)">
+      <div class="photo-strip" id="photo-strip"></div>
+    </details>
+
+    <details>
+      <summary>潜伴 / 领队与签名</summary>
+      <div class="form-grid">
+        <div><label class="f">潜伴（人员库选择）</label><select id="d_buddyId"></select></div>
+        <div><label class="f">潜伴手填（姓名+联系方式）</label><input type="text" id="d_buddyManual"></div>
+        <div><label class="f">领队 / 教练姓名</label><input type="text" id="d_leaderName"></div>
+        <div><label class="f">领队联系方式</label><input type="text" id="d_leaderContact"></div>
+      </div>
+      <label class="f">领队 / 教练签名（触屏或鼠标书写）</label>
+      <div class="sig-wrap"><canvas id="sig-canvas"></canvas></div>
+      <div style="margin-top:6px"><button class="btn ghost small" onclick="clearSig()">清除签名</button></div>
+    </details>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger small" id="dive-del" onclick="deleteDive()" style="visibility:hidden">删除日志</button>
+      <button class="btn" onclick="saveDive()">保存日志</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 日志详情 ============ -->
+<section class="page" id="p-divedetail">
+  <button class="back" onclick="showPage('logs')">← 返回日志列表</button>
+  <div class="card" id="divedetail-box"></div>
+  <div class="row"><span></span><button class="btn ghost small" id="divedetail-edit">✎ 编辑此日志</button></div>
+</section>
+
+<!-- ============ 潜前简报 ============ -->
+<section class="page" id="p-weather">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">潜前简报</h2>
+    <span class="muted" id="wx-time"></span>
+  </div>
+  <div class="card">
+    <div class="row">
+      <select id="wx-site" style="flex:1" onchange="loadBrief(false)"></select>
+      <button class="btn small" onclick="loadBrief(true)">↻ 刷新</button>
+    </div>
+    <div class="muted" id="wx-sitenote" style="margin-top:6px"></div>
+  </div>
+  <div id="wx-body"><div class="card"><div class="empty">选择一个带坐标的潜点查看 7 天预报</div></div></div>
+  <details class="card">
+    <summary>适潜评级阈值设置</summary>
+    <div class="form-grid">
+      <div><label class="f">浪高"谨慎"阈值（米）</label><input type="number" step="any" id="th_waveYellow"></div>
+      <div><label class="f">浪高"不宜"阈值（米）</label><input type="number" step="any" id="th_waveRed"></div>
+      <div><label class="f">阵风"谨慎"阈值（km/h）</label><input type="number" id="th_gustYellow"></div>
+    </div>
+    <div style="margin-top:10px"><button class="btn small" onclick="savePrefs()">保存阈值</button></div>
+  </details>
+  <div class="card muted" style="font-size:12.5px">⚠️ 数据说明：① 淡水潜点无浪高/海温（海洋模型不覆盖内陆），仅显示天气；② 浪高为外海模型值，礁内/湾内通常更平静，看趋势而非绝对值；③ 潮汐无免费数据源，请在日志中手动记录。数据来源 Open-Meteo，断网时显示最近缓存。</div>
+</section>
+
+<!-- ============ 潜前准备清单 ============ -->
+<section class="page" id="p-check">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">潜前准备清单</h2>
+    <span style="display:flex;gap:6px">
+      <button class="btn ghost small" onclick="restoreChecklistDefault()">恢复默认</button>
+      <button class="btn small" onclick="resetChecklist()">↺ 开始新准备</button>
+    </span>
+  </div>
+  <div class="card">
+    <div class="row"><span id="check-progress-text">完成 0 / 0</span><span class="muted">每次出发前点"开始新准备"清零重勾</span></div>
+    <div class="progress-bar"><i id="check-progress-bar" style="width:0%"></i></div>
+  </div>
+  <div id="check-box"></div>
+</section>
+
+<!-- ============ 潜点列表 ============ -->
+<section class="page" id="p-sites">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">潜点库 <span class="sub" id="sites-count"></span></h2>
+    <button class="btn small" onclick="openSiteForm()">＋ 新建潜点</button>
+  </div>
+  <div id="site-list"></div>
+</section>
+
+<!-- ============ 潜点表单 ============ -->
+<section class="page" id="p-siteform">
+  <button class="back" onclick="showPage('sites')">← 返回潜点库</button>
+  <h2 style="margin-top:0" id="siteform-title">新建潜点</h2>
+  <div class="card">
+    <div class="muted">仅 <span style="color:var(--red)">*</span> 为必填</div>
+    <div class="form-grid">
+      <div><label class="f"><span class="req">*</span> 潜点名称</label><input type="text" id="s_name"></div>
+      <div><label class="f">地区（如：海南陵水）</label><input type="text" id="s_region"></div>
+      <div><label class="f">纬度（M3 接入地图点选）</label><input type="number" step="any" id="s_lat" placeholder="如 18.57"></div>
+      <div><label class="f">经度</label><input type="number" step="any" id="s_lng" placeholder="如 110.21"></div>
+      <div><label class="f">水域类型</label><select id="s_waterType"><option>海水</option><option>淡水</option></select></div>
+      <div><label class="f">潜水方式</label><select id="s_entryType"><option>船潜</option><option>岸潜</option><option>均可</option></select></div>
+      <div><label class="f">最大深度（米）</label><input type="number" step="any" id="s_maxDepth"></div>
+    </div>
+    <div style="margin-top:10px">
+      <button class="btn ghost small" onclick="toggleMap()">🗺 地图选点（在地图上点一下自动填坐标）</button>
+      <div id="map-box" style="display:none;height:300px;border-radius:10px;margin-top:8px"></div>
+    </div>
+    <label class="f">进出水点</label><input type="text" id="s_entryExit">
+    <label class="f">注意事项</label><textarea id="s_notes" rows="3"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger small" id="site-del" onclick="deleteSite()" style="visibility:hidden">删除潜点</button>
+      <button class="btn" onclick="saveSite()">保存</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 人员列表 ============ -->
+<section class="page" id="p-people">
+  <div class="row" style="margin-bottom:12px">
+    <h2 style="margin:0">人员库 <span class="sub" id="people-count"></span></h2>
+    <button class="btn small" onclick="openPersonForm()">＋ 新增人员</button>
+  </div>
+  <div id="person-list"></div>
+</section>
+
+<!-- ============ 人员表单 ============ -->
+<section class="page" id="p-personform">
+  <button class="back" onclick="showPage('people')">← 返回人员库</button>
+  <h2 style="margin-top:0" id="personform-title">新增人员</h2>
+  <div class="card">
+    <div class="muted">仅 <span style="color:var(--red)">*</span> 为必填，其余选填；折叠区不展开也能保存</div>
+    <div class="form-grid">
+      <div><label class="f"><span class="req">*</span> 姓名</label><input type="text" id="p_name"></div>
+      <div><label class="f">与本人关系</label><select id="p_relation"><option>潜伴</option><option>学员</option><option>亲属</option><option>教练</option><option>其他</option><option>本人</option></select></div>
+      <div><label class="f">联系电话</label><input type="tel" id="p_phone"></div>
+      <div><label class="f">邮箱</label><input type="email" id="p_email"></div>
+      <div><label class="f">证书体系（SDI/PADI/CMAS…）</label><input type="text" id="p_certSystem"></div>
+      <div><label class="f">最高等级（OW/AOW/Rescue…）</label><input type="text" id="p_certLevel"></div>
+      <div><label class="f">证书编号</label><input type="text" id="p_certNo"></div>
+      <div><label class="f">最近一次潜水日期</label><input type="date" id="p_lastDiveDate"></div>
+      <div><label class="f">累计潜次</label><input type="number" id="p_totalDives"></div>
+    </div>
+
+    <details>
+      <summary>地址与职业</summary>
+      <div class="form-grid">
+        <div><label class="f">当前住址</label><input type="text" id="p_address"></div>
+        <div><label class="f">国家</label><input type="text" id="p_country"></div>
+        <div><label class="f">邮编</label><input type="text" id="p_postal"></div>
+        <div><label class="f">职业</label><input type="text" id="p_occupation"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>紧急联系人</summary>
+      <div class="form-grid">
+        <div><label class="f">姓名</label><input type="text" id="p_ecName"></div>
+        <div><label class="f">联系电话</label><input type="tel" id="p_ecPhone"></div>
+        <div><label class="f">住址 / 国家 / 邮编</label><input type="text" id="p_ecAddress"></div>
+        <div><label class="f">职业 / 邮箱</label><input type="text" id="p_ecEmail"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>医疗信息</summary>
+      <div class="form-grid">
+        <div><label class="f">医疗机构</label><input type="text" id="p_medHospital"></div>
+        <div><label class="f">血型</label><select id="p_bloodType"><option value=""></option><option>A</option><option>B</option><option>AB</option><option>O</option><option>不确定</option></select></div>
+        <div><label class="f">出生日期</label><input type="date" id="p_birthDate"></div>
+        <div><label class="f">过敏史</label><input type="text" id="p_allergies"></div>
+        <div><label class="f">常用药物</label><input type="text" id="p_medications"></div>
+        <div><label class="f">目前疾病与疼痛</label><input type="text" id="p_conditions"></div>
+      </div>
+    </details>
+
+    <details>
+      <summary>保险信息</summary>
+      <div class="form-grid">
+        <div><label class="f">保险公司</label><input type="text" id="p_insCompany"></div>
+        <div><label class="f">保险单号</label><input type="text" id="p_insPolicyNo"></div>
+        <div><label class="f">保险负责人</label><input type="text" id="p_insContact"></div>
+        <div><label class="f">24 小时救援热线</label><input type="tel" id="p_insHotline"></div>
+        <div><label class="f">保险有效期至</label><input type="date" id="p_insValidUntil"></div>
+      </div>
+      <div class="chkline"><input type="checkbox" id="p_insCoversDiving"><label for="p_insCoversDiving">已确认承保范围含休闲潜水</label></div>
+    </details>
+
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger small" id="person-del" onclick="deletePerson()" style="visibility:hidden">删除人员</button>
+      <button class="btn" onclick="savePerson()">保存</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 我的 ============ -->
+<section class="page" id="p-me">
+  <div class="card list-item" onclick="editSelf()">
+    <div class="row"><b id="me-name" style="font-size:16px">我（本人）</b><span class="tag blue">编辑本人资料 →</span></div>
+    <div class="muted" id="me-summary">点击完善个人信息、医疗与保险</div>
+  </div>
+
+  <div class="row" style="margin:18px 0 10px">
+    <h2 style="margin:0">证书 <span class="sub" id="certs-count"></span></h2>
+    <button class="btn small" onclick="openCertForm()">＋ 添加证书</button>
+  </div>
+  <div id="cert-list"></div>
+
+  <div class="row" style="margin:18px 0 10px">
+    <h2 style="margin:0">装备档案 <span class="sub" id="equip-count"></span></h2>
+    <button class="btn small" onclick="openEquipForm()">＋ 添加装备</button>
+  </div>
+  <div id="equip-list"></div>
+
+  <h2>数据</h2>
+  <div class="card">
+    <div class="row" style="gap:8px;flex-wrap:wrap;justify-content:flex-start">
+      <button class="btn ghost small" onclick="exportJSON()">⬇ JSON 备份</button>
+      <button class="btn ghost small" onclick="exportCSV()">⬇ Excel 报表（CSV）</button>
+      <button class="btn ghost small" onclick="document.getElementById('import-file').click()">⬆ 导入恢复</button>
+      <input type="file" id="import-file" accept=".json" style="display:none" onchange="importJSON(this)">
+    </div>
+    <div class="muted" style="margin-top:8px">数据仅存本设备浏览器（IndexedDB）。清除浏览器数据会删除记录——请定期 JSON 备份。始终用同一浏览器、同一方式打开本文件。</div>
+  </div>
+</section>
+
+<!-- ============ 证书表单 ============ -->
+<section class="page" id="p-certform">
+  <button class="back" onclick="showPage('me')">← 返回我的</button>
+  <h2 style="margin-top:0" id="certform-title">添加证书</h2>
+  <div class="card">
+    <div class="form-grid">
+      <div><label class="f"><span class="req">*</span> 体系（SDI/PADI…）</label><input type="text" id="c_system"></div>
+      <div><label class="f"><span class="req">*</span> 等级名称</label><input type="text" id="c_level"></div>
+      <div><label class="f">认证日期</label><input type="date" id="c_certDate"></div>
+      <div><label class="f">官方编号</label><input type="text" id="c_certNo"></div>
+      <div><label class="f">发证教练（选填）</label><input type="text" id="c_instructor"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger small" id="cert-del" onclick="deleteCert()" style="visibility:hidden">删除证书</button>
+      <button class="btn" onclick="saveCert()">保存</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 装备表单 ============ -->
+<section class="page" id="p-equipform">
+  <button class="back" onclick="showPage('me')">← 返回我的</button>
+  <h2 style="margin-top:0" id="equipform-title">添加装备</h2>
+  <div class="card">
+    <div class="form-grid">
+      <div><label class="f"><span class="req">*</span> 设备型号（如 Apeks XTX50 调节器）</label><input type="text" id="e_model"></div>
+      <div><label class="f">购买时间</label><input type="date" id="e_purchaseDate"></div>
+      <div><label class="f">下次保养到期日（到期自动提醒）</label><input type="date" id="e_nextServiceDue"></div>
+    </div>
+    <label class="f">保养记录</label>
+    <div id="svc-rows"></div>
+    <button class="btn ghost small" onclick="addSvcRow()">＋ 添加一条保养记录</button>
+    <div class="row" style="margin-top:16px">
+      <button class="btn danger small" id="equip-del" onclick="deleteEquip()" style="visibility:hidden">删除装备</button>
+      <button class="btn" onclick="saveEquip()">保存</button>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 数据层：IndexedDB ================= */
+const DB_NAME = 'divelog', DB_VER = 2;
+const STORES = ['persons','sites','certs','equipment','dives','settings'];
+let db;
+
+function openDB(){
+  return new Promise((res, rej) => {
+    const r = indexedDB.open(DB_NAME, DB_VER);
+    r.onupgradeneeded = e => {
+      const d = e.target.result;
+      for(const s of STORES) if(!d.objectStoreNames.contains(s)) d.createObjectStore(s, {keyPath:'id', autoIncrement:true});
+    };
+    r.onsuccess = e => { db = e.target.result; res(db); };
+    r.onerror = () => rej(r.error);
+  });
+}
+const req = q => new Promise((res, rej) => { q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); });
+const dbAll = s => req(db.transaction(s).objectStore(s).getAll());
+const dbGet = (s,id) => req(db.transaction(s).objectStore(s).get(id));
+const dbPut = (s,o) => req(db.transaction(s,'readwrite').objectStore(s).put(o));
+const dbDel = (s,id) => req(db.transaction(s,'readwrite').objectStore(s).delete(id));
+const dbClear = s => req(db.transaction(s,'readwrite').objectStore(s).clear());
+
+/* ================= 通用 ================= */
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pages = document.querySelectorAll('.page');
+const tabs = document.querySelectorAll('#nav button');
+const TAB_OF = {siteform:'sites', personform:'people', certform:'me', equipform:'me', diveform:'logs', divedetail:'logs'};
+function showPage(name){
+  pages.forEach(p => p.classList.toggle('active', p.id === 'p-'+name));
+  const t = TAB_OF[name] || name;
+  tabs.forEach(b => b.classList.toggle('active', b.dataset.p === t));
+  if(name === 'weather') loadBrief(false);
+  window.scrollTo(0,0);
+}
+tabs.forEach(b => b.addEventListener('click', () => showPage(b.dataset.p)));
+let toastTimer;
+function toast(msg){
+  const el = $('toast'); el.textContent = msg; el.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+function fillForm(prefix, fields, obj){
+  for(const f of fields){ const el = $(prefix + f); if(el) el.value = obj?.[f] ?? ''; }
+}
+function collectForm(prefix, fields){
+  const o = {};
+  for(const f of fields){ const el = $(prefix + f); if(el) o[f] = el.value.trim(); }
+  return o;
+}
+const today = () => new Date();
+function daysUntil(dateStr){
+  if(!dateStr) return null;
+  return Math.floor((new Date(dateStr + 'T23:59:59') - today()) / 86400000);
+}
+function daysSince(dateStr){
+  if(!dateStr) return null;
+  return Math.floor((today() - new Date(dateStr)) / 86400000);
+}
+
+/* ================= 人员 ================= */
+const P_FIELDS = ['name','relation','phone','email','certSystem','certLevel','certNo','lastDiveDate','totalDives',
+  'address','country','postal','occupation','ecName','ecPhone','ecAddress','ecEmail',
+  'medHospital','bloodType','birthDate','allergies','medications','conditions',
+  'insCompany','insPolicyNo','insContact','insHotline','insValidUntil'];
+let editingPersonId = null;
+
+function insBadge(p){
+  const d = daysUntil(p.insValidUntil);
+  if(d === null) return '';
+  if(d < 0) return `<span class="tag red">保险已过期 ${-d} 天</span>`;
+  if(d <= 60) return `<span class="tag yellow">保险剩 ${d} 天</span>`;
+  return `<span class="tag green">保险正常</span>`;
+}
+function staleBadge(p){
+  const d = daysSince(p.lastDiveDate);
+  if(d !== null && d > 183) return `<span class="tag yellow">超 6 个月未潜</span>`;
+  return '';
+}
+
+async function renderPeople(){
+  const list = (await dbAll('persons')).sort((a,b) => (b.isSelf?1:0) - (a.isSelf?1:0));
+  const dives = await dbAll('dives');
+  if(dives.length){
+    const self = list.find(p => p.isSelf);
+    if(self){
+      self.lastDiveDate = dives.map(d => d.date).sort().pop();
+      self.totalDives = dives.length;
+    }
+  }
+  $('people-count').textContent = `${list.length} 人`;
+  $('st-people').textContent = list.length;
+  const box = $('person-list');
+  if(!list.length){ box.innerHTML = '<div class="card"><div class="empty">还没有人员，点右上角新增</div></div>'; return; }
+  box.innerHTML = list.map(p => `
+    <div class="card list-item" onclick="openPersonForm(${p.id})">
+      <div class="row"><b style="font-size:16px">${esc(p.name)||'（未命名）'}${p.isSelf?'（本人）':''}</b>
+        <span>${p.isSelf?'<span class="tag blue">本人</span>':`<span class="tag blue">${esc(p.relation)||'潜伴'}</span>`}</span></div>
+      <div class="muted">${esc([p.certSystem, p.certLevel].filter(Boolean).join(' ')) || '证书未填'}${p.phone ? ' · ' + esc(p.phone) : ''}</div>
+      <div style="margin-top:4px;margin-left:-6px">${insBadge(p)}${staleBadge(p)}</div>
+    </div>`).join('');
+}
+
+async function openPersonForm(id){
+  editingPersonId = id ?? null;
+  const p = id ? await dbGet('persons', id) : null;
+  $('personform-title').textContent = p ? (p.isSelf ? '编辑本人资料' : '编辑人员') : '新增人员';
+  fillForm('p_', P_FIELDS, p);
+  if(!p) $('p_relation').value = '潜伴';
+  $('p_insCoversDiving').checked = !!p?.insCoversDiving;
+  $('person-del').style.visibility = (p && !p.isSelf) ? 'visible' : 'hidden';
+  document.querySelectorAll('#p-personform details').forEach(d => d.open = false);
+  showPage('personform');
+}
+async function savePerson(){
+  const o = collectForm('p_', P_FIELDS);
+  if(!o.name){ toast('姓名是必填项'); return; }
+  o.insCoversDiving = $('p_insCoversDiving').checked;
+  if(editingPersonId){
+    const old = await dbGet('persons', editingPersonId);
+    Object.assign(old, o);
+    await dbPut('persons', old);
+  } else {
+    await dbPut('persons', o);
+  }
+  toast('已保存');
+  await refreshAll();
+  showPage('people');
+}
+async function deletePerson(){
+  if(!editingPersonId) return;
+  if(!confirm('确定删除该人员？此操作不可撤销。')) return;
+  await dbDel('persons', editingPersonId);
+  toast('已删除');
+  await refreshAll();
+  showPage('people');
+}
+async function editSelf(){
+  const list = await dbAll('persons');
+  const self = list.find(p => p.isSelf);
+  openPersonForm(self.id);
+}
+
+/* ================= 潜点 ================= */
+const S_FIELDS = ['name','region','lat','lng','waterType','entryType','maxDepth','entryExit','notes'];
+let editingSiteId = null;
+
+async function renderSites(){
+  const list = await dbAll('sites');
+  $('sites-count').textContent = `${list.length} 个潜点`;
+  $('st-sites').textContent = list.length;
+  const box = $('site-list');
+  if(!list.length){ box.innerHTML = '<div class="card"><div class="empty">还没有潜点，点右上角新建</div></div>'; return; }
+  box.innerHTML = list.map(s => `
+    <div class="card list-item" onclick="openSiteForm(${s.id})">
+      <div class="row"><b style="font-size:16px">${esc(s.name)}</b>
+        <span class="tag ${s.waterType==='淡水'?'':'blue'}">${esc(s.waterType)||'海水'} · ${esc(s.entryType)||'船潜'}</span></div>
+      <div class="muted">${esc(s.region)||''}${s.lat && s.lng ? ` · ${s.lat}°, ${s.lng}°` : ' · 坐标未填（简报功能需要坐标）'}${s.maxDepth ? ` · 最大约 ${s.maxDepth}m` : ''}</div>
+      ${s.notes ? `<div class="muted" style="margin-top:4px">⚠ ${esc(s.notes)}</div>` : ''}
+    </div>`).join('');
+}
+async function openSiteForm(id){
+  editingSiteId = id ?? null;
+  const s = id ? await dbGet('sites', id) : null;
+  $('siteform-title').textContent = s ? '编辑潜点' : '新建潜点';
+  fillForm('s_', S_FIELDS, s);
+  if(!s){ $('s_waterType').value = '海水'; $('s_entryType').value = '船潜'; }
+  $('site-del').style.visibility = s ? 'visible' : 'hidden';
+  $('map-box').style.display = 'none';
+  if(typeof marker !== 'undefined' && marker){ marker.remove(); marker = null; }
+  showPage('siteform');
+}
+async function saveSite(){
+  const o = collectForm('s_', S_FIELDS);
+  if(!o.name){ toast('潜点名称是必填项'); return; }
+  if(editingSiteId){
+    const old = await dbGet('sites', editingSiteId);
+    if(old && (old.waterType !== o.waterType || String(old.lat||'') !== String(o.lat||'') || String(old.lng||'') !== String(o.lng||''))){
+      try { await dbDel('settings', 'wx_' + editingSiteId); } catch(e){}
+    }
+    o.id = editingSiteId;
+  }
+  await dbPut('sites', o);
+  toast('已保存');
+  await refreshAll();
+  showPage('sites');
+}
+async function deleteSite(){
+  if(!editingSiteId) return;
+  if(!confirm('确定删除该潜点？')) return;
+  await dbDel('sites', editingSiteId);
+  try { await dbDel('settings', 'wx_' + editingSiteId); } catch(e){}
+  toast('已删除');
+  await refreshAll();
+  showPage('sites');
+}
+
+/* ================= 证书 ================= */
+const C_FIELDS = ['system','level','certDate','certNo','instructor'];
+let editingCertId = null;
+
+async function renderCerts(){
+  const list = (await dbAll('certs')).sort((a,b) => (a.certDate||'').localeCompare(b.certDate||''));
+  $('certs-count').textContent = list.length ? `${list.length} 张` : '';
+  const box = $('cert-list');
+  if(!list.length){ box.innerHTML = '<div class="card"><div class="empty">还没有证书记录</div></div>'; return; }
+  box.innerHTML = `<div class="card">${list.map(c => `
+    <div class="row list-item" style="padding:6px 0" onclick="openCertForm(${c.id})">
+      <div><b>${esc(c.system)} ${esc(c.level)}</b><div class="muted">${esc(c.certDate)||'日期未填'}${c.certNo ? ' · #' + esc(c.certNo) : ''}</div></div>
+      <span class="muted">编辑 →</span>
+    </div>`).join('<hr class="divider">')}</div>`;
+}
+async function openCertForm(id){
+  editingCertId = id ?? null;
+  const c = id ? await dbGet('certs', id) : null;
+  $('certform-title').textContent = c ? '编辑证书' : '添加证书';
+  fillForm('c_', C_FIELDS, c);
+  $('cert-del').style.visibility = c ? 'visible' : 'hidden';
+  showPage('certform');
+}
+async function saveCert(){
+  const o = collectForm('c_', C_FIELDS);
+  if(!o.system || !o.level){ toast('体系和等级是必填项'); return; }
+  if(editingCertId) o.id = editingCertId;
+  await dbPut('certs', o);
+  toast('已保存');
+  await refreshAll();
+  showPage('me');
+}
+async function deleteCert(){
+  if(!editingCertId) return;
+  if(!confirm('确定删除该证书？')) return;
+  await dbDel('certs', editingCertId);
+  await refreshAll();
+  showPage('me');
+}
+
+/* ================= 装备档案 ================= */
+const E_FIELDS = ['model','purchaseDate','nextServiceDue'];
+let editingEquipId = null;
+
+function svcBadge(e){
+  const d = daysUntil(e.nextServiceDue);
+  if(d === null) return '';
+  if(d < 0) return `<span class="tag red">保养已过期 ${-d} 天</span>`;
+  if(d <= 90) return `<span class="tag yellow">保养剩 ${d} 天</span>`;
+  return `<span class="tag green">保养正常</span>`;
+}
+async function renderEquip(){
+  const list = await dbAll('equipment');
+  $('equip-count').textContent = list.length ? `${list.length} 件` : '';
+  const box = $('equip-list');
+  if(!list.length){ box.innerHTML = '<div class="card"><div class="empty">还没有装备记录</div></div>'; return; }
+  box.innerHTML = list.map(e => `
+    <div class="card list-item" onclick="openEquipForm(${e.id})">
+      <div class="row"><b>${esc(e.model)}</b><span>${svcBadge(e)}</span></div>
+      <div class="muted">${e.purchaseDate ? '购于 ' + esc(e.purchaseDate) : ''}${(e.serviceRecords||[]).length ? ` · ${e.serviceRecords.length} 条保养记录` : ''}</div>
+    </div>`).join('');
+}
+function addSvcRow(r){
+  const div = document.createElement('div');
+  div.className = 'svc-row';
+  div.innerHTML = `<input type="date" value="${esc(r?.date)}"><input type="text" placeholder="保养项目" value="${esc(r?.item)}"><input type="text" placeholder="店家" value="${esc(r?.shop)}"><button onclick="this.parentNode.remove()" title="删除">✕</button>`;
+  $('svc-rows').appendChild(div);
+}
+async function openEquipForm(id){
+  editingEquipId = id ?? null;
+  const e = id ? await dbGet('equipment', id) : null;
+  $('equipform-title').textContent = e ? '编辑装备' : '添加装备';
+  fillForm('e_', E_FIELDS, e);
+  $('svc-rows').innerHTML = '';
+  (e?.serviceRecords || []).forEach(addSvcRow);
+  $('equip-del').style.visibility = e ? 'visible' : 'hidden';
+  showPage('equipform');
+}
+async function saveEquip(){
+  const o = collectForm('e_', E_FIELDS);
+  if(!o.model){ toast('设备型号是必填项'); return; }
+  o.serviceRecords = [...document.querySelectorAll('#svc-rows .svc-row')].map(row => {
+    const [d, i, s] = row.querySelectorAll('input');
+    return {date: d.value, item: i.value.trim(), shop: s.value.trim()};
+  }).filter(r => r.date || r.item || r.shop);
+  if(editingEquipId) o.id = editingEquipId;
+  await dbPut('equipment', o);
+  toast('已保存');
+  await refreshAll();
+  showPage('me');
+}
+async function deleteEquip(){
+  if(!editingEquipId) return;
+  if(!confirm('确定删除该装备？')) return;
+  await dbDel('equipment', editingEquipId);
+  await refreshAll();
+  showPage('me');
+}
+
+/* ================= 潜水日志 ================= */
+const D_FIELDS = ['date','siteId','timeIn','timeOut','duration','maxDepth','avgDepth','safetyStop',
+  'gasType','o2','tankLiters','tankMaterial','startBar','endBar','weight','suit','equipAdjust',
+  'landTemp','waterTemp','waterCategory','waveState','visibility','skills','notes',
+  'buddyId','buddyManual','leaderName','leaderContact'];
+let editingDiveId = null, sigDirty = false, sigKeep = null, photosData = [], editingSnapshot = null;
+
+function minutesBetween(t1, t2){
+  if(!t1 || !t2) return null;
+  const [h1,m1] = t1.split(':').map(Number), [h2,m2] = t2.split(':').map(Number);
+  let d = (h2*60+m2) - (h1*60+m1);
+  if(d < 0) d += 1440;
+  return d;
+}
+const fmtMin = m => m == null ? '' : (m >= 60 ? `${Math.floor(m/60)}h${String(m%60).padStart(2,'0')}m` : `${m}min`);
+function diveDuration(d){
+  if(d.duration) return Number(d.duration);
+  return minutesBetween(d.timeIn, d.timeOut);
+}
+function diveSAC(d){
+  const dur = diveDuration(d), cons = (Number(d.startBar)||0) - (Number(d.endBar)||0);
+  const L = Number(d.tankLiters), avg = Number(d.avgDepth);
+  if(!dur || cons <= 0 || !L || !avg) return null;
+  return +(cons * L / dur / (avg/10 + 1)).toFixed(1);
+}
+function diveMOD(d){
+  const o2 = Number(d.o2);
+  if(d.gasType !== '高氧' || !o2) return null;
+  return +((1.4/(o2/100) - 1) * 10).toFixed(1);
+}
+function sameDayDives(all, date, exceptId){
+  return all.filter(x => x.date === date && x.id !== exceptId)
+            .sort((a,b) => (a.timeIn||'').localeCompare(b.timeIn||''));
+}
+async function recomputeDay(date){
+  if(!date) return;
+  const all = await dbAll('dives');
+  const day = sameDayDives(all, date, null);
+  for(let i = 0; i < day.length; i++){
+    const d = day[i];
+    const prev = day.slice(0, i).filter(x => x.timeOut && d.timeIn && x.timeOut <= d.timeIn).pop();
+    d.diveNoOfDay = i + 1;
+    d.surfaceInterval = prev ? minutesBetween(prev.timeOut, d.timeIn) : null;
+    await dbPut('dives', d);
+  }
+}
+
+async function renderDives(){
+  const dives = (await dbAll('dives')).sort((a,b) => (b.date+(b.timeIn||'')).localeCompare(a.date+(a.timeIn||'')));
+  const sites = await dbAll('sites');
+  const siteName = id => sites.find(s => s.id === Number(id))?.name || '未知潜点';
+  $('dives-count').textContent = dives.length ? `共 ${dives.length} 次` : '';
+  $('st-dives').textContent = dives.length || '—';
+  const totalMin = dives.reduce((n,d) => n + (diveDuration(d)||0), 0);
+  $('st-time').textContent = totalMin ? fmtMin(totalMin) : '—';
+  const box = $('dive-list');
+  if(!dives.length){ box.innerHTML = '<div class="card"><div class="empty">还没有日志。第一次点"＋ 新建日志"，之后可用"复制上一潜"快速录入。</div></div>'; return; }
+  box.innerHTML = dives.map(d => {
+    const dur = diveDuration(d), sac = diveSAC(d);
+    const gas = d.gasType === '高氧' ? `EANx${d.o2||''}` : (d.gasType && d.gasType !== '空气' ? d.gasType : '');
+    return `<div class="card list-item" onclick="openDiveDetail(${d.id})">
+      <div class="dive-head"><span class="no">#${String(d.id).padStart(3,'0')}</span><span class="muted">${esc(d.date)}</span></div>
+      <div>${esc(siteName(d.siteId))}${gas ? ` <span class="tag blue">${esc(gas)}</span>` : ''}${d.signature ? ' <span class="tag green">已签名</span>' : ''}</div>
+      <div class="muted" style="margin-top:3px">${[d.maxDepth?`最大 ${esc(d.maxDepth)}m`:'', dur?fmtMin(dur):'', d.diveNoOfDay?`当日第 ${d.diveNoOfDay} 潜`:'', sac?`SAC ${sac} L/min`:''].filter(Boolean).join(' · ')}</div>
+    </div>`;
+  }).join('');
+}
+
+async function populateDiveSelects(){
+  const sites = await dbAll('sites');
+  $('d_siteId').innerHTML = '<option value="">— 选择潜点 —</option>' + sites.map(s => `<option value="${s.id}">${esc(s.name)}${s.region ? ' · '+esc(s.region) : ''}</option>`).join('');
+  const persons = (await dbAll('persons')).filter(p => !p.isSelf);
+  $('d_buddyId').innerHTML = '<option value="">— 手填或无 —</option>' + persons.map(p => `<option value="${p.id}">${esc(p.name)}</option>`).join('');
+}
+
+async function openDiveForm(id, copyLast){
+  editingDiveId = id ?? null;
+  await populateDiveSelects();
+  const dives = (await dbAll('dives')).sort((a,b) => (a.date+(a.timeIn||'')).localeCompare(b.date+(b.timeIn||'')));
+  const last = dives[dives.length-1];
+  let d = null;
+  if(id) d = await dbGet('dives', id);
+  else if(copyLast && last){
+    d = {...last, id:undefined, date:new Date().toISOString().slice(0,10),
+         timeIn:'', timeOut:'', duration:'', startBar:'', endBar:'', maxDepth:'', avgDepth:'',
+         notes:'', skills:'', signature:null, photos:[], weatherSnapshot:null};
+  }
+  $('diveform-title').textContent = id ? '编辑日志' : (copyLast && last ? '新建日志（已复制上一潜）' : '新建日志');
+  if(copyLast && !last) toast('还没有可复制的日志');
+  fillForm('d_', D_FIELDS, d);
+  if(!id && !(copyLast && last)){
+    $('d_date').value = new Date().toISOString().slice(0,10);
+    if(last){ for(const f of ['gasType','o2','tankLiters','tankMaterial','weight','suit']) $('d_'+f).value = last[f] ?? ''; }
+  }
+  if(!$('d_gasType').value) $('d_gasType').value = '空气';
+  photosData = (d?.photos || []).slice();
+  renderPhotoStrip();
+  sigKeep = d?.signature || null;
+  sigDirty = false;
+  editingSnapshot = d?.weatherSnapshot || null;
+  $('dive-del').style.visibility = id ? 'visible' : 'hidden';
+  document.querySelectorAll('#p-diveform details').forEach(x => x.open = false);
+  showPage('diveform');
+  setTimeout(initSigCanvas, 50);
+  updateCalcPreview();
+}
+function copyLastDive(){ openDiveForm(null, true); }
+
+async function saveDive(){
+  const o = collectForm('d_', D_FIELDS);
+  if(!o.date){ toast('日期是必填项'); return; }
+  if(!o.siteId){ toast('请选择潜点（还没有就先去潜点页新建）'); return; }
+  const all = await dbAll('dives');
+  const others = sameDayDives(all, o.date, editingDiveId);
+  o.diveNoOfDay = others.filter(x => (x.timeIn||'00:00') <= (o.timeIn||'23:59')).length + 1;
+  const prev = others.filter(x => x.timeOut && o.timeIn && x.timeOut <= o.timeIn).pop();
+  o.surfaceInterval = prev ? minutesBetween(prev.timeOut, o.timeIn) : null;
+  o.photos = photosData;
+  o.signature = getSignature();
+  o.weatherSnapshot = editingSnapshot;
+  if(!o.weatherSnapshot){
+    try {
+      const site = await dbGet('sites', Number(o.siteId));
+      o.weatherSnapshot = await weatherSnapshotFor(site, o.date, o.timeIn);
+    } catch(e){ o.weatherSnapshot = null; }
+  }
+  let oldDate = null;
+  if(editingDiveId){ o.id = editingDiveId; oldDate = (await dbGet('dives', editingDiveId))?.date; }
+  const key = await dbPut('dives', o);
+  await recomputeDay(o.date);
+  if(oldDate && oldDate !== o.date) await recomputeDay(oldDate);
+  toast(`已保存 · 建议免飞 ${others.length + 1 > 1 ? 18 : 12} 小时`);
+  await refreshAll();
+  openDiveDetail(key);
+}
+async function deleteDive(){
+  if(!editingDiveId) return;
+  if(!confirm('确定删除这条日志？不可撤销。')) return;
+  const gone = await dbGet('dives', editingDiveId);
+  await dbDel('dives', editingDiveId);
+  await recomputeDay(gone?.date);
+  toast('已删除');
+  await refreshAll();
+  showPage('logs');
+}
+
+async function openDiveDetail(id){
+  const d = await dbGet('dives', id);
+  if(!d){ showPage('logs'); return; }
+  const sites = await dbAll('sites'), persons = await dbAll('persons');
+  const site = sites.find(s => s.id === Number(d.siteId));
+  const buddyP = persons.find(p => p.id === Number(d.buddyId));
+  const dur = diveDuration(d), sac = diveSAC(d), mod = diveMOD(d);
+  const cons = (Number(d.startBar)||0) - (Number(d.endBar)||0);
+  const consL = (cons > 0 && Number(d.tankLiters)) ? cons * Number(d.tankLiters) : null;
+  const gas = d.gasType === '高氧' ? `EANx${d.o2||'?'}${mod ? `（MOD ${mod}m）` : ''}` : (d.gasType || '');
+  const row = (k,v) => v ? `<span class="k">${k}</span><span>${v}</span>` : '';
+  $('divedetail-box').innerHTML = `
+    <div class="dive-head"><span class="no" style="font-size:20px">#${String(d.id).padStart(3,'0')}</span>${d.signature ? '<span class="tag green">已签名</span>' : ''}</div>
+    <div style="margin:4px 0 10px;font-size:16px"><b>${esc(site?.name || '未知潜点')}</b>${site?.region ? ' · ' + esc(site.region) : ''} · ${esc(d.date)}${d.diveNoOfDay ? ` · 当日第 ${d.diveNoOfDay} 潜（自动）` : ''}</div>
+    <div class="kv">
+      ${row('入水 / 出水', (d.timeIn || d.timeOut) ? `${esc(d.timeIn||'—')} / ${esc(d.timeOut||'—')}${dur ? ` → <b>${fmtMin(dur)}</b>` : ''}` : (dur ? `潜水时间 <b>${fmtMin(dur)}</b>` : ''))}
+      ${row('水面停留', d.surfaceInterval != null ? fmtMin(d.surfaceInterval) + '（自动）' : '')}
+      ${row('深度', d.maxDepth ? `最大 <b>${esc(d.maxDepth)}m</b>${d.avgDepth ? ` · 平均 ${esc(d.avgDepth)}m` : ''}` : '')}
+      ${row('安全停留', esc(d.safetyStop))}
+      ${row('温度', (d.landTemp || d.waterTemp) ? `陆地 ${esc(d.landTemp||'—')}℃ · 水下 ${esc(d.waterTemp||'—')}℃` : '')}
+      ${row('水域', [d.waterCategory, d.waveState ? `浪况${d.waveState}` : '', d.visibility ? `能见度 ${d.visibility}m` : ''].filter(Boolean).map(esc).join(' · '))}
+      ${row('气体', esc(gas))}
+      ${row('气瓶', (d.tankLiters || d.startBar) ? `${d.tankLiters ? esc(d.tankLiters)+'L ' : ''}${esc(d.tankMaterial||'')}${d.startBar ? ` · ${esc(d.startBar)} → ${esc(d.endBar||'—')} bar` : ''}` : '')}
+      ${row('耗气（自动）', consL ? `${cons} bar ≈ ${consL}L${sac ? ` · <b>SAC ${sac} L/min</b>` : ''}` : '')}
+      ${row('配重 / 潜服', (d.weight || d.suit) ? `${d.weight ? esc(d.weight)+'kg' : '—'} · ${esc(d.suit||'—')}` : '')}
+      ${row('装备调整', esc(d.equipAdjust))}
+      ${row('完成技巧', esc(d.skills))}
+      ${row('潜伴', buddyP ? `${esc(buddyP.name)}${buddyP.phone ? ' · ' + esc(buddyP.phone) : ''}（人员库）` : (d.buddyId ? '（该人员已从库中删除）' : esc(d.buddyManual)))}
+      ${row('领队 / 教练', (d.leaderName || d.leaderContact) ? `${esc(d.leaderName||'')} ${esc(d.leaderContact||'')}` : '')}
+    </div>
+    ${d.signature ? `<div class="row" style="margin-top:10px"><span class="muted">领队签名</span><img class="sig-img" src="${d.signature}"></div>` : ''}
+    ${d.weatherSnapshot ? `<hr class="divider"><div class="chart-t">🌤 天气快照（记录时自动存档）</div><div class="muted">${esc(snapText(d.weatherSnapshot))}</div>` : ''}
+    ${(d.photos||[]).length ? `<hr class="divider"><div class="photo-strip">${d.photos.map(p => `<img src="${p}">`).join('')}</div>` : ''}
+    ${d.notes ? `<hr class="divider"><div class="chart-t">📝 潜后记录</div><div style="white-space:pre-wrap">${esc(d.notes)}</div>` : ''}`;
+  $('divedetail-edit').onclick = () => openDiveForm(d.id);
+  showPage('divedetail');
+}
+
+/* ---------- 签名画板 ---------- */
+let sigCanvas, sigCtx;
+function initSigCanvas(){
+  sigCanvas = $('sig-canvas');
+  if(!sigCanvas.dataset.ready){
+    sigCanvas.dataset.ready = '1';
+    const pos = e => { const r = sigCanvas.getBoundingClientRect(); return [(e.clientX - r.left) * sigCanvas.width / r.width, (e.clientY - r.top) * sigCanvas.height / r.height]; };
+    let drawing = false;
+    sigCanvas.addEventListener('pointerdown', e => { drawing = true; sigDirty = true; const [x,y] = pos(e); sigCtx.beginPath(); sigCtx.moveTo(x,y); sigCtx.lineTo(x+0.5,y+0.5); sigCtx.stroke(); e.preventDefault(); });
+    sigCanvas.addEventListener('pointermove', e => { if(!drawing) return; const [x,y] = pos(e); sigCtx.lineTo(x,y); sigCtx.stroke(); });
+    ['pointerup','pointerleave','pointercancel'].forEach(ev => sigCanvas.addEventListener(ev, () => drawing = false));
+  }
+  const w = sigCanvas.clientWidth || 320;
+  sigCanvas.width = w * 2; sigCanvas.height = 280;
+  sigCtx = sigCanvas.getContext('2d');
+  sigCtx.strokeStyle = '#1a3a5c'; sigCtx.lineWidth = 3; sigCtx.lineCap = 'round'; sigCtx.lineJoin = 'round';
+  sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height);
+  if(sigKeep){ const img = new Image(); img.onload = () => { if(!sigDirty) sigCtx.drawImage(img, 0, 0, sigCanvas.width, sigCanvas.height); }; img.src = sigKeep; }
+}
+function getSignature(){ return sigDirty ? sigCanvas.toDataURL('image/png') : sigKeep; }
+function clearSig(){ sigKeep = null; sigDirty = false; if(sigCtx) sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); }
+
+/* ---------- 照片 ---------- */
+function renderPhotoStrip(){
+  $('photo-strip').innerHTML = photosData.map((p,i) => `<span class="ph"><img src="${p}"><button onclick="removePhoto(${i})" title="删除">✕</button></span>`).join('');
+}
+function removePhoto(i){ photosData.splice(i,1); renderPhotoStrip(); }
+async function addPhotos(input){
+  for(const f of input.files){
+    const p = await downscalePhoto(f);
+    if(p) photosData.push(p);
+    else toast('有一张图片无法读取，已跳过');
+  }
+  input.value = '';
+  renderPhotoStrip();
+}
+function downscalePhoto(file){
+  return new Promise(res => {
+    const img = new Image();
+    img.onerror = () => res(null);
+    img.onload = () => {
+      const max = 1280; let w = img.width, h = img.height;
+      if(Math.max(w,h) > max){ const k = max / Math.max(w,h); w = Math.round(w*k); h = Math.round(h*k); }
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      c.getContext('2d').drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(img.src);
+      res(c.toDataURL('image/jpeg', 0.85));
+    };
+    img.src = URL.createObjectURL(file);
+  });
+}
+
+/* ---------- 实时计算预览 ---------- */
+function updateCalcPreview(){
+  const g = f => $('d_'+f)?.value || '';
+  const d = {timeIn:g('timeIn'), timeOut:g('timeOut'), duration:g('duration'), startBar:g('startBar'), endBar:g('endBar'), tankLiters:g('tankLiters'), avgDepth:g('avgDepth'), gasType:g('gasType'), o2:g('o2')};
+  const dur = diveDuration(d), sac = diveSAC(d), mod = diveMOD(d);
+  const cons = (Number(d.startBar)||0) - (Number(d.endBar)||0);
+  const parts = [];
+  if(dur) parts.push(`潜水时间 ${fmtMin(dur)}`);
+  if(cons > 0 && Number(d.tankLiters)) parts.push(`耗气 ${cons} bar ≈ ${cons*Number(d.tankLiters)}L`);
+  if(sac) parts.push(`SAC ${sac} L/min`);
+  if(mod) parts.push(`MOD ${mod}m（ppO₂ 1.4）`);
+  $('calc-preview').innerHTML = parts.length ? '⚙ 自动计算：' + parts.join('　·　') : '⚙ 自动计算：填入出水时间 / 气量 / 平均深度后实时显示';
+}
+document.addEventListener('input', e => { if(e.target.id && e.target.id.startsWith('d_')) updateCalcPreview(); });
+
+/* ---------- 免飞倒计时 ---------- */
+function renderNoFly(dives){
+  const card = $('nofly-card');
+  if(!dives.length){ card.style.display = 'none'; return; }
+  const sorted = dives.slice().sort((a,b) => (a.date+(a.timeOut||a.timeIn||'')).localeCompare(b.date+(b.timeOut||b.timeIn||'')));
+  const last = sorted[sorted.length-1];
+  const multi = dives.filter(d => d.date === last.date).length > 1;
+  const thr = multi ? 18 : 12;
+  const t = last.timeOut || last.timeIn || '12:00';
+  const end = new Date(`${last.date}T${t}:00`).getTime() + thr * 3600000;
+  const remain = end - Date.now();
+  card.style.display = '';
+  const info = `最近一潜：${esc(last.date)} ${esc(t)}（${multi ? '同日多潜，按 18 小时计' : '按 12 小时计'}）`;
+  $('nofly-body').innerHTML = remain <= 0
+    ? `<div class="row"><div><b>✈️ 免飞倒计时</b><div class="muted">${info}</div></div><span class="tag green">已可飞行</span></div>`
+    : `<div class="row"><div><b>✈️ 免飞倒计时</b><div class="muted">${info}</div></div><span class="tag yellow">还需 ${Math.floor(remain/3600000)}h${String(Math.floor(remain%3600000/60000)).padStart(2,'0')}m</span></div>`;
+}
+
+/* ================= 潜前准备清单 ================= */
+const CHECK_DEFAULT = () => ([
+  {name:'行前事项', items:['通知紧急联系人（潜水计划+预计返回时间）','查看天气预报','查看潜水点详情','自查健康状态（感冒/宿醉/耳压不适→取消）','核对保险与证书在有效期内'].map(t => ({t, done:false}))},
+  {name:'装备', items:['面镜','呼吸管','蛙鞋','气瓶及气量','BCD','调节器和气压表','备用二级头（章鱼）','电脑表（含电量）','指北针','象拔 SMB + 卷轴','哨子 / 反光镜','潜水手电（电量+备用电池）','潜水刀','配重带及配重块','潜水服（湿衣/干衣、头套、鞋、打底、手套）','急救箱','潜水旗','资格证'].map(t => ({t, done:false}))},
+  {name:'潜前互检（与潜伴）', items:['确认潜水计划 / 入水 / 手势 / 出水 / 紧急程序','B — BCD 充排气正常','W — 配重位置与快解','R — 扣具解脱确认','A — 气阀全开 + 备用气源互认 + 读压','F — 最后整体检查','失散程序约定（1 分钟规则）','约定最大深度 / 回程气压 / 升水气压'].map(t => ({t, done:false}))}
+]);
+let checklist = null;
+async function loadChecklist(){
+  checklist = await dbGet('settings', 1);
+  if(!checklist){ checklist = {id:1, sections: CHECK_DEFAULT()}; await dbPut('settings', checklist); }
+}
+async function renderChecklist(){
+  if(!checklist) await loadChecklist();
+  const total = checklist.sections.reduce((n,s) => n + s.items.length, 0);
+  const done = checklist.sections.reduce((n,s) => n + s.items.filter(i => i.done).length, 0);
+  $('check-progress-text').innerHTML = `完成 <b>${done} / ${total}</b>`;
+  $('check-progress-bar').style.width = total ? (done/total*100) + '%' : '0%';
+  $('check-box').innerHTML = checklist.sections.map((s,si) => `
+    <div class="card">
+      <div class="row"><div class="chart-t" style="margin:0">${esc(s.name)}</div><button class="btn ghost small" onclick="addCheckItem(${si})">＋ 加项</button></div>
+      ${s.items.map((it,ii) => `<div class="chk ${it.done?'done':''}"><input type="checkbox" ${it.done?'checked':''} onchange="toggleCheck(${si},${ii},this.checked)"><span class="t">${esc(it.t)}</span><button class="rm" onclick="removeCheckItem(${si},${ii})" title="删除此项">✕</button></div>`).join('')}
+    </div>`).join('');
+}
+async function toggleCheck(si, ii, v){ checklist.sections[si].items[ii].done = v; await dbPut('settings', checklist); renderChecklist(); }
+async function addCheckItem(si){
+  const t = prompt('新增检查项：');
+  if(!t || !t.trim()) return;
+  checklist.sections[si].items.push({t: t.trim(), done: false});
+  await dbPut('settings', checklist);
+  renderChecklist();
+}
+async function removeCheckItem(si, ii){
+  if(!confirm(`删除检查项「${checklist.sections[si].items[ii].t}」？`)) return;
+  checklist.sections[si].items.splice(ii, 1);
+  await dbPut('settings', checklist);
+  renderChecklist();
+}
+async function resetChecklist(){
+  if(!confirm('把所有勾选清零，开始新的潜前准备？')) return;
+  checklist.sections.forEach(s => s.items.forEach(i => i.done = false));
+  await dbPut('settings', checklist);
+  renderChecklist();
+  toast('已清零，开始新准备');
+}
+async function restoreChecklistDefault(){
+  if(!confirm('恢复默认清单？你自定义增删的项将丢失。')) return;
+  checklist.sections = CHECK_DEFAULT();
+  await dbPut('settings', checklist);
+  renderChecklist();
+}
+
+/* ================= 天气简报 ================= */
+let prefs = null;
+async function loadPrefs(){
+  prefs = await dbGet('settings', 'prefs') || {id:'prefs', waveYellow:1.0, waveRed:1.5, gustYellow:40};
+}
+async function savePrefs(){
+  prefs.waveYellow = Number($('th_waveYellow').value) || 1.0;
+  prefs.waveRed = Number($('th_waveRed').value) || 1.5;
+  prefs.gustYellow = Number($('th_gustYellow').value) || 40;
+  await dbPut('settings', prefs);
+  toast('阈值已保存');
+  loadBrief(false);
+}
+function fetchJSON(url, ms = 8000){
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms);
+  return fetch(url, {signal: c.signal}).then(r => r.json()).finally(() => clearTimeout(t));
+}
+async function fetchWeather(site){
+  const base = `latitude=${site.lat}&longitude=${site.lng}&timezone=auto&forecast_days=7`;
+  const f = fetchJSON(`https://api.open-meteo.com/v1/forecast?${base}&hourly=temperature_2m,wind_speed_10m,wind_direction_10m,wind_gusts_10m,precipitation_probability`);
+  const m = site.waterType !== '淡水'
+    ? fetchJSON(`https://marine-api.open-meteo.com/v1/marine?${base}&hourly=wave_height,wave_direction,sea_surface_temperature`).catch(() => null)
+    : Promise.resolve(null);
+  const [fw, mw] = await Promise.all([f, m]);
+  if(!fw?.hourly) throw new Error('bad forecast response');
+  return {id: 'wx_' + site.id, siteId: site.id, fetchedAt: Date.now(), forecast: fw, marine: mw};
+}
+const compass = d => d == null ? '' : ['北','东北','东','东南','南','西南','西','西北'][Math.round(d/45) % 8] + '风';
+function agoText(ts){
+  const m = Math.floor((Date.now() - ts) / 60000);
+  if(m < 1) return '刚刚';
+  if(m < 60) return m + ' 分钟前';
+  const h = Math.floor(m / 60);
+  return h < 24 ? h + ' 小时前' : Math.floor(h/24) + ' 天前';
+}
+function rateDay(wave, gust){
+  if(wave != null && wave >= prefs.waveRed) return ['bad','不宜'];
+  if((wave != null && wave >= prefs.waveYellow) || (gust != null && gust >= prefs.gustYellow)) return ['warn','谨慎'];
+  return ['ok','适潜'];
+}
+function dayLabel(d){ const p = d.split('-'); return `${Number(p[1])}/${Number(p[2])}`; }
+function chartSVG(labels, seriesA, seriesB, fmt){
+  const n = labels.length;
+  const xs = labels.map((_,i) => 20 + 288 * i / Math.max(n-1, 1));
+  const all = [...seriesA, ...(seriesB || [])].filter(v => v != null && !isNaN(v));
+  if(!all.length) return '<div class="muted" style="padding:8px">无数据</div>';
+  const vmax = Math.max(...all), vmin = Math.min(...all);
+  const span = (vmax - vmin) || 1;
+  const y = v => 112 - (v - vmin) / span * 82;
+  const line = (s, cls, dotCls) => {
+    const pts = s.map((v,i) => v == null ? null : `${xs[i].toFixed(0)},${y(v).toFixed(0)}`).filter(Boolean).join(' ');
+    const dots = s.map((v,i) => v == null ? '' : `<circle class="${dotCls}" cx="${xs[i].toFixed(0)}" cy="${y(v).toFixed(0)}" r="3"/>`).join('');
+    const vals = s.map((v,i) => v == null ? '' : `<text class="vv" x="${xs[i].toFixed(0)}" y="${Math.max(y(v)-8, 10).toFixed(0)}">${fmt ? fmt(v) : v}</text>`).join('');
+    return `<polyline class="${cls}" points="${pts}"/>${dots}${vals}`;
+  };
+  return `<svg class="chart" viewBox="0 0 330 140">
+    <line class="axis" x1="12" y1="120" x2="318" y2="120"/>
+    ${line(seriesA, 'pl', 'dot')}${seriesB ? line(seriesB, 'pl2', 'dot2') : ''}
+    ${labels.map((l,i) => `<text class="vt" x="${xs[i].toFixed(0)}" y="133">${l}</text>`).join('')}
+  </svg>`;
+}
+async function populateWxSites(){
+  const sites = await dbAll('sites');
+  const sel = $('wx-site');
+  const cur = sel.value;
+  sel.innerHTML = '<option value="">— 选择潜点 —</option>' + sites.map(s => `<option value="${s.id}">${esc(s.name)}${s.waterType === '淡水' ? '（淡水）' : ''}</option>`).join('');
+  if([...sel.options].some(o => o.value === cur)) sel.value = cur;
+}
+async function loadBrief(force){
+  const siteId = Number($('wx-site').value);
+  $('wx-time').textContent = '';
+  if(!siteId){
+    $('wx-sitenote').textContent = '';
+    $('wx-body').innerHTML = '<div class="card"><div class="empty">选择一个带坐标的潜点查看 7 天预报</div></div>';
+    return;
+  }
+  const site = await dbGet('sites', siteId);
+  if(!site?.lat || !site?.lng){
+    $('wx-sitenote').textContent = '';
+    $('wx-body').innerHTML = '<div class="card"><div class="empty">该潜点没有坐标。编辑潜点，用"地图选点"补上坐标。</div></div>';
+    return;
+  }
+  let cache = await dbGet('settings', 'wx_' + siteId);
+  const fresh = cache && (Date.now() - cache.fetchedAt < 3 * 3600000);
+  if(force || !fresh){
+    $('wx-body').innerHTML = '<div class="card"><div class="empty">正在拉取预报…</div></div>';
+    try {
+      cache = await fetchWeather(site);
+      await dbPut('settings', cache);
+    } catch(e){
+      if(!cache){
+        $('wx-body').innerHTML = '<div class="card"><div class="empty">拉取失败且无缓存，请检查网络后点刷新。</div></div>';
+        return;
+      }
+      toast('网络不可用，显示缓存数据');
+    }
+  }
+  renderBrief(site, cache);
+}
+function renderBrief(site, cache){
+  $('wx-time').textContent = '数据时间：' + agoText(cache.fetchedAt);
+  const fh = cache.forecast.hourly;
+  const mh = cache.marine?.hourly || null;
+  const isSea = !!mh;
+  const days = [...new Set(fh.time.map(t => t.slice(0,10)))];
+  const agg = (times, vals, fn) => {
+    const m = {};
+    if(times && vals) times.forEach((t,i) => { const d = t.slice(0,10); (m[d] = m[d] || []).push(vals[i]); });
+    const out = {};
+    for(const d in m){ const a = m[d].filter(v => v != null); out[d] = a.length ? fn(a) : null; }
+    return out;
+  };
+  const mx = a => Math.max(...a);
+  const mid = a => a[Math.floor(a.length/2)];
+  const waveD = mh ? agg(mh.time, mh.wave_height, mx) : {};
+  const sstD = mh ? agg(mh.time, mh.sea_surface_temperature, mid) : {};
+  const waveDirD = mh ? agg(mh.time, mh.wave_direction, mid) : {};
+  const gustD = agg(fh.time, fh.wind_gusts_10m, mx);
+  const windDirD = agg(fh.time, fh.wind_direction_10m, mid);
+  const airD = agg(fh.time, fh.temperature_2m, mx);
+  const rainD = agg(fh.time, fh.precipitation_probability, mx);
+  $('wx-sitenote').textContent = isSea
+    ? `${site.name} · ${site.lat}°, ${site.lng}°`
+    : (site.waterType === '淡水'
+        ? `${site.name}（淡水潜点：无浪高/海温数据，评级仅按风力）`
+        : `${site.name}（海洋数据暂不可用，评级仅按风力，可点刷新重试）`);
+  const strip = days.map(d => {
+    const [cls, label] = rateDay(isSea ? waveD[d] : null, gustD[d]);
+    const main = isSea ? (waveD[d] != null ? waveD[d].toFixed(1) + 'm' : '—') : (gustD[d] != null ? Math.round(gustD[d]) + 'km/h' : '—');
+    return `<div class="day ${cls}"><div class="d">${dayLabel(d)}</div><div>${main}</div><div class="r">${label}</div></div>`;
+  }).join('');
+  const labels = days.map(dayLabel);
+  const today = days[0];
+  $('wx-body').innerHTML = `
+    <div class="day-strip">${strip}</div>
+    <div class="card" style="margin-top:12px">
+      ${isSea ? `<div class="chart-t" style="margin-top:0">🌊 浪高（米，日最大）　评级：≥${prefs.waveYellow}m 谨慎 · ≥${prefs.waveRed}m 不宜</div>` + chartSVG(labels, days.map(d => waveD[d]), null, v => v.toFixed(1)) : ''}
+      <div class="chart-t" ${isSea ? '' : 'style="margin-top:0"'}>💨 阵风（km/h，日最大）　评级：≥${prefs.gustYellow} 谨慎</div>
+      ${chartSVG(labels, days.map(d => gustD[d] != null ? Math.round(gustD[d]) : null))}
+      <div class="chart-t">🌡 ${isSea ? '海面水温（青）与气温（黄）' : '气温'} ℃</div>
+      ${chartSVG(labels, isSea ? days.map(d => sstD[d]) : days.map(d => airD[d]), isSea ? days.map(d => airD[d]) : null, v => Math.round(v*10)/10)}
+      <hr class="divider">
+      <div class="muted">今日：${isSea && waveDirD[today] != null ? `涌向 ${compass(waveDirD[today])} · ` : ''}风向 ${compass(windDirD[today]) || '—'} · 降水概率最高 ${rainD[today] ?? '—'}%</div>
+    </div>`;
+}
+async function weatherSnapshotFor(site, date, time){
+  if(!site?.lat || !site?.lng) return null;
+  let cache = await dbGet('settings', 'wx_' + site.id);
+  if(!cache || Date.now() - cache.fetchedAt > 6 * 3600000){
+    try { cache = await fetchWeather(site); await dbPut('settings', cache); }
+    catch(e){ if(!cache) return null; }
+  }
+  const key = `${date}T${(time || '12:00').slice(0,2)}:00`;
+  const idx = cache.forecast.hourly.time.indexOf(key);
+  if(idx < 0) return null;
+  const fh = cache.forecast.hourly;
+  const mh = cache.marine?.hourly;
+  const mIdx = mh ? mh.time.indexOf(key) : -1;
+  return {
+    at: key,
+    airTemp: fh.temperature_2m?.[idx] ?? null,
+    windSpeed: fh.wind_speed_10m?.[idx] ?? null,
+    windDir: fh.wind_direction_10m?.[idx] ?? null,
+    gust: fh.wind_gusts_10m?.[idx] ?? null,
+    wave: mIdx >= 0 ? (mh.wave_height?.[mIdx] ?? null) : null,
+    sst: mIdx >= 0 ? (mh.sea_surface_temperature?.[mIdx] ?? null) : null
+  };
+}
+function snapText(w){
+  const parts = [];
+  if(w.at) parts.push(w.at.replace('T',' '));
+  if(w.wave != null) parts.push(`浪高 ${w.wave}m`);
+  if(w.sst != null) parts.push(`海温 ${w.sst}℃`);
+  if(w.windSpeed != null) parts.push(`风 ${compass(w.windDir)} ${w.windSpeed}km/h${w.gust != null ? `（阵风 ${w.gust}）` : ''}`);
+  if(w.airTemp != null) parts.push(`气温 ${w.airTemp}℃`);
+  return parts.join(' · ');
+}
+
+/* ================= 地图选点（Leaflet 按需加载） ================= */
+let leafletLoaded = false, map = null, marker = null;
+function loadLeaflet(){
+  if(leafletLoaded) return Promise.resolve();
+  return new Promise((res, rej) => {
+    const css = document.createElement('link');
+    css.rel = 'stylesheet';
+    css.href = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.css';
+    document.head.appendChild(css);
+    const js = document.createElement('script');
+    js.src = 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.min.js';
+    js.onload = () => { leafletLoaded = true; res(); };
+    js.onerror = () => rej(new Error('leaflet load failed'));
+    document.body.appendChild(js);
+  });
+}
+function setMarker(lat, lng){
+  if(marker) marker.setLatLng([lat, lng]);
+  else marker = L.marker([lat, lng]).addTo(map);
+}
+async function toggleMap(){
+  const box = $('map-box');
+  if(box.style.display !== 'none'){ box.style.display = 'none'; return; }
+  box.style.display = '';
+  try { await loadLeaflet(); }
+  catch(e){ box.innerHTML = '<div class="empty">地图组件加载失败（需要网络）。可手动填写经纬度。</div>'; return; }
+  const hasCoord = !!$('s_lat').value;
+  const lat = Number($('s_lat').value) || 24, lng = Number($('s_lng').value) || 115;
+  if(!map){
+    map = L.map('map-box').setView([lat, lng], hasCoord ? 11 : 4);
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {attribution: '© OpenStreetMap'}).addTo(map);
+    map.on('click', e => {
+      $('s_lat').value = e.latlng.lat.toFixed(4);
+      $('s_lng').value = e.latlng.lng.toFixed(4);
+      setMarker(e.latlng.lat, e.latlng.lng);
+    });
+  } else {
+    map.setView([lat, lng], hasCoord ? 11 : 4);
+  }
+  if(hasCoord) setMarker(lat, lng);
+  setTimeout(() => map.invalidateSize(), 120);
+}
+
+/* ================= Excel(CSV) 报表 ================= */
+async function buildCSV(){
+  const dives = (await dbAll('dives')).sort((a,b) => (a.date + (a.timeIn||'')).localeCompare(b.date + (b.timeIn||'')));
+  if(!dives.length) return null;
+  const sites = await dbAll('sites'), persons = await dbAll('persons');
+  const q = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const head = ['编号','日期','潜点','当日第几潜','入水','出水','潜水时间(分)','水面停留(分)','最大深度(m)','平均深度(m)','安全停留','气体','气瓶','开始(bar)','结束(bar)','耗气(L)','SAC(L/min)','配重(kg)','潜服','水域','浪况','能见度(m)','陆温(℃)','水温(℃)','装备调整','技巧','潜伴','领队','潜后记录'];
+  const lines = dives.map(d => {
+    const site = sites.find(s => s.id === Number(d.siteId));
+    const buddy = persons.find(p => p.id === Number(d.buddyId));
+    const cons = (Number(d.startBar)||0) - (Number(d.endBar)||0);
+    const consL = cons > 0 && Number(d.tankLiters) ? cons * Number(d.tankLiters) : '';
+    const gas = d.gasType === '高氧' ? `EANx${d.o2||''}` : (d.gasType || '');
+    return [d.id, d.date, site?.name || '', d.diveNoOfDay || '', d.timeIn || '', d.timeOut || '',
+      diveDuration(d) || '', d.surfaceInterval ?? '', d.maxDepth || '', d.avgDepth || '', d.safetyStop || '',
+      gas, [d.tankLiters ? d.tankLiters + 'L' : '', d.tankMaterial || ''].filter(Boolean).join(' '),
+      d.startBar || '', d.endBar || '', consL, diveSAC(d) || '', d.weight || '', d.suit || '',
+      d.waterCategory || '', d.waveState || '', d.visibility || '', d.landTemp || '', d.waterTemp || '',
+      d.equipAdjust || '', d.skills || '', buddy ? buddy.name : (d.buddyManual || ''), d.leaderName || '', d.notes || ''
+    ].map(q).join(',');
+  });
+  return '﻿' + head.map(q).join(',') + '\r\n' + lines.join('\r\n');
+}
+async function exportCSV(){
+  const csv = await buildCSV();
+  if(!csv){ toast('还没有日志可导出'); return; }
+  const blob = new Blob([csv], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `潜水日志报表-${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('报表已下载，Excel 可直接打开');
+}
+
+/* ================= 总览提醒 ================= */
+async function renderHome(){
+  const persons = await dbAll('persons');
+  const equip = await dbAll('equipment');
+  const dives = await dbAll('dives');
+  renderNoFly(dives);
+  const items = [];
+  for(const p of persons){
+    const d = daysUntil(p.insValidUntil);
+    if(d !== null && d < 0) items.push({cls:'red', text:`${esc(p.name)} 的保险已于 <b>${esc(p.insValidUntil)}</b> 过期`, tag:'过期'});
+    else if(d !== null && d <= 60) items.push({cls:'yellow', text:`${esc(p.name)} 的保险 <b>${esc(p.insValidUntil)}</b> 到期`, tag:`剩 ${d} 天`});
+    if(p.insValidUntil && !p.insCoversDiving) items.push({cls:'yellow', text:`${esc(p.name)} 的保险未确认含休闲潜水`, tag:'待确认'});
+    const ds = daysSince(p.lastDiveDate);
+    if(ds !== null && ds > 183) items.push({cls:'yellow', text:`${esc(p.name)} 已超 6 个月未潜水，建议复习`, tag:'生疏'});
+  }
+  for(const e of equip){
+    const d = daysUntil(e.nextServiceDue);
+    if(d !== null && d < 0) items.push({cls:'red', text:`${esc(e.model)} 保养已过期（${esc(e.nextServiceDue)}）`, tag:'过期'});
+    else if(d !== null && d <= 90) items.push({cls:'yellow', text:`${esc(e.model)} 保养到期日 <b>${esc(e.nextServiceDue)}</b>`, tag:`剩 ${d} 天`});
+  }
+  const box = $('reminders');
+  if(!items.length){ box.innerHTML = '<div class="empty">暂无提醒。录入人员保险有效期、装备年检日期后自动生成。</div>'; return; }
+  const dot = {red:'var(--red)', yellow:'var(--yellow)'};
+  box.innerHTML = items.map(i =>
+    `<div class="row" style="padding:6px 0"><span><span style="color:${dot[i.cls]}">●</span>　${i.text}</span><span class="tag ${i.cls}">${i.tag}</span></div>`
+  ).join('');
+}
+
+/* ================= 备份 / 恢复 ================= */
+async function exportJSON(){
+  const data = {app:'divelog', version:1, exportedAt:new Date().toISOString()};
+  for(const s of STORES) data[s] = await dbAll(s);
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `潜水日志备份-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+  toast('备份文件已下载');
+}
+async function importJSON(input){
+  const file = input.files[0];
+  input.value = '';
+  if(!file) return;
+  let data;
+  try { data = JSON.parse(await file.text()); } catch { toast('文件格式错误'); return; }
+  if(data.app !== 'divelog'){ toast('这不是本应用的备份文件'); return; }
+  if(!confirm('导入将覆盖当前全部数据，确定继续？（建议先做一次备份）')) return;
+  for(const s of STORES){
+    await dbClear(s);
+    for(const item of (data[s] || [])) await dbPut(s, item);
+  }
+  checklist = null;
+  await ensureSelf();
+  await loadPrefs();
+  $('th_waveYellow').value = prefs.waveYellow;
+  $('th_waveRed').value = prefs.waveRed;
+  $('th_gustYellow').value = prefs.gustYellow;
+  toast('导入完成');
+  await refreshAll();
+}
+
+/* ================= 启动 ================= */
+async function ensureSelf(){
+  const list = await dbAll('persons');
+  if(!list.some(p => p.isSelf)) await dbPut('persons', {name:'我', isSelf:true, relation:'本人'});
+}
+async function renderMe(){
+  const list = await dbAll('persons');
+  const self = list.find(p => p.isSelf);
+  if(!self) return;
+  $('me-name').textContent = (self.name || '我') + '（本人）';
+  const parts = [ [self.certSystem, self.certLevel].filter(Boolean).join(' ') || null,
+    self.insValidUntil ? `保险至 ${self.insValidUntil}` : null ];
+  $('me-summary').textContent = parts.filter(Boolean).join(' · ') || '点击完善个人信息、医疗与保险';
+}
+async function refreshAll(){
+  await Promise.all([renderPeople(), renderSites(), renderCerts(), renderEquip(), renderHome(), renderMe(), renderDives(), renderChecklist(), populateWxSites()]);
+}
+// PWA：仅在 http/https 下注册离线缓存（file:// 双击打开不受影响）
+if('serviceWorker' in navigator && location.protocol.startsWith('http')){
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+(async () => {
+  await openDB();
+  await ensureSelf();
+  await loadPrefs();
+  $('th_waveYellow').value = prefs.waveYellow;
+  $('th_waveRed').value = prefs.waveRed;
+  $('th_gustYellow').value = prefs.gustYellow;
+  await refreshAll();
+})();
+</script>
+</body>
+</html>
